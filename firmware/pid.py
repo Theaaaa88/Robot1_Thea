@@ -10,9 +10,17 @@ class PIDController:
         if dt <= 0:
             raise ValueError("dt harus lebih besar dari 0")
         error = target - nilai_sensor
-        self.akumulasi_error += error * dt
         turunan = (error - self.error_sebelumnya) / dt
         self.error_sebelumnya = error
+
+        # Anti-windup: cek dulu apakah penambahan integral membuat keluaran jenuh
+        kandidat = self.akumulasi_error + error * dt
+        mentah = self.kp * error + self.ki * kandidat + self.kd * turunan
+        jenuh_atas = mentah > self.batas_atas and error > 0
+        jenuh_bawah = mentah < self.batas_bawah and error < 0
+        if not (jenuh_atas or jenuh_bawah):
+            self.akumulasi_error = kandidat
+
         keluaran = (self.kp * error
                     + self.ki * self.akumulasi_error
                     + self.kd * turunan)
