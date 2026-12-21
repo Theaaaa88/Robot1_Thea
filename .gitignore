@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# ROS 2 build
+build/
+install/
+log/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
