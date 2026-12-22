@@ -23,3 +23,18 @@ def test_dt_nol_ditolak():
     pid = PIDController(kp=1, ki=0, kd=0)
     with pytest.raises(ValueError):
         pid.hitung(1, 0, 0)
+
+
+def test_antiwindup_integral_tidak_menumpuk():
+    pid = PIDController(kp=0, ki=1.0, kd=0)
+    for _ in range(100):
+        pid.hitung(target=10, nilai_sensor=0, dt=0.1)
+    assert pid.ki * pid.akumulasi_error <= pid.batas_atas
+
+
+def test_antiwindup_cepat_pulih_saat_error_berbalik():
+    pid = PIDController(kp=0, ki=1.0, kd=0)
+    for _ in range(100):
+        pid.hitung(target=10, nilai_sensor=0, dt=0.1)
+    keluaran = pid.hitung(target=0, nilai_sensor=10, dt=0.1)
+    assert keluaran == pytest.approx(0.0, abs=1e-9)
